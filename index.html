@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>第二章 鏡の中の転校生 全20話+おまけ</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:sans-serif;background:#070d14;color:#fff;display:flex;justify-content:center;padding:10px}
+#app{width:100%;max-width:800px}
+header{background:linear-gradient(90deg,#1f4f5e,#5e2f5a);padding:12px;text-align:center;border-radius:10px}
+h1{font-size:1rem}
+header p{font-size:.7rem;color:#bfe6ff;margin-top:3px}
+#epbar{display:flex;align-items:center;gap:8px;margin:8px 2px}
+#eptitle{font-size:.8rem;font-weight:bold;color:#8ef0ff;white-space:nowrap}
+#bar{flex:1;height:6px;background:#1b2a3a;border-radius:3px;overflow:hidden}
+#fill{height:100%;background:linear-gradient(90deg,#8ef0ff,#ffb3d9);width:0%;transition:width .3s}
+#stage{height:130px;background:linear-gradient(160deg,#12283a,#3a1f3d);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;margin-bottom:8px;position:relative}
+#place{position:absolute;top:5px;left:10px;font-size:.7rem;color:#cfefff}
+#scnum{position:absolute;top:5px;right:10px;font-size:.7rem;color:#8ef0ff}
+#box{background:#101a26;padding:12px;border-radius:10px;border-left:4px solid #8ef0ff;min-height:80px;margin-bottom:8px}
+#who{color:#8ef0ff;font-weight:bold;margin-bottom:4px;font-size:.9rem}
+#text{line-height:1.7;font-size:.95rem;white-space:pre-wrap}
+#choices{display:grid;gap:6px}
+button{padding:11px;border:none;border-radius:8px;background:#2c4a63;color:#fff;cursor:pointer;font-size:.95rem;text-align:left}
+button:hover{filter:brightness(1.25)}
+button.gold{background:linear-gradient(90deg,#2f8ac2,#a24f9a);text-align:center;font-weight:bold}
+#hud{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.small{padding:6px 10px;font-size:.75rem;background:#1d2c3d}
+.big{font-size:1.2rem;color:#8ef0ff;font-weight:bold;margin-bottom:8px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+#modal.open{display:flex}
+#modalin{background:#101a26;border:1px solid #2f5570;border-radius:12px;max-width:600px;width:100%;max-height:80vh;overflow:auto;padding:16px}
+.eplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}
+.epbtn{padding:8px;font-size:.72rem;text-align:center}
+.epbtn.lock{background:#16202c;color:#556}
+.epbtn.bonus{background:linear-gradient(90deg,#2b6ea8,#a24f9a)}
+#battle{display:none;margin-top:8px}
+canvas{background:#04070c;width:100%;border-radius:8px;touch-action:none}
+#bhud{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.blab{font-size:.7rem;color:#9ab}
+.hbar{flex:1;height:12px;background:#1b2a3a;border-radius:6px;overflow:hidden}
+.hbar i{display:block;height:100%;width:100%}
+#php i{background:linear-gradient(90deg,#5bc8ff,#ffd479)}
+#yhp i{background:linear-gradient(90deg,#c9a7ff,#8ef0ff)}
+#pad{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:4px;margin-top:4px}
+#pad button{text-align:center;padding:12px;font-size:.95rem}
+#bmsg{text-align:center;color:#8ef0ff;margin-top:4px;font-size:.85rem}
+footer{text-align:center;font-size:.65rem;color:#667;margin:10px 0}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>🪞 第二章 鏡の中の転校生 〜ミミと七番目の声〜</h1><p>全20話+おまけ2話 / 主人公トキオ18歳 / 第二章専用セーブ</p></header>
+<div id="epbar"><span id="eptitle">第1話</span><div id="bar"><div id="fill"></div></div></div>
+<div id="stage"><span id="place"></span><span id="scnum"></span><span id="emoji">🪞</span></div>
+<div id="box"><div id="who"></div><div id="text"></div></div>
+<div id="choices"></div>
+<div id="battle">
+<div id="bhud"><span class="blab">🔥トキオ</span><div class="hbar" id="php"><i></i></div><span class="blab">🌨️吹雪の嵐</span><div class="hbar" id="yhp"><i></i></div></div>
+<canvas id="cv" width="800" height="400"></canvas>
+<div id="pad">
+<button onpointerdown="k.l=1" onpointerup="k.l=0" onpointerleave="k.l=0">◀ ひだり</button>
+<button onpointerdown="jump()">▲ ジャンプ</button>
+<button onpointerdown="k.r=1" onpointerup="k.r=0" onpointerleave="k.r=0">みぎ ▶</button>
+<button onpointerdown="k.f=1" onpointerup="k.f=0" onpointerleave="k.f=0" style="background:#c2452f">🔥 炎</button>
+</div>
+<div id="bmsg"></div>
+</div>
+<div id="hud">
+<button class="small" onclick="showClues()">🔎 手がかり(<span id="cc">0</span>/26)</button>
+<button class="small" onclick="showList()">📺 話数リスト</button>
+<button class="small" onclick="save();alert('セーブしました')">💾 セーブ</button>
+<button class="small" onclick="if(confirm('全消去してリロード?')){localStorage.removeItem('ch2v18');location.reload()}">🔄 リセット</button>
+</div>
+<footer>自動セーブ対応 / Chromebook・スマホOK / 矢印キー+スペースでも操作可</footer>
+</div>
+<div id="modal"><div id="modalin"></div></div>
+<script>
+var CLUES={"d1":"黒い羽根：カラスではなく紙でできた目印","d2":"影の目撃：光を変えても影は変わらない＝向こう側の存在","d3":"逆さ時計：体育館の時計だけ逆に進み7時7分で止まる","d4":"割れた鏡台：裏に『7』の焼印","d5":"七番目の椅子：名簿は六人なのに席が七つ","d6":"古い楽譜：作曲家『ナナセ』と七つの休符","d7":"録音の空白：七秒だけ意図的に消されている","d8":"名簿の欠落：七組のページが最近切り取られた","d9":"ミミの登場：鏡から出た白いワンピースの女性。自分から名乗った","d10":"一目惚れ：判断力が落ちている自覚が必要","d11":"結婚の夢：自分の願いではなく相手の願いが流れ込んだ夢","d12":"ベルの警告：足が地面に触れず、草も倒れず、影もない","d13":"冷たい手：体温がなく、脈も打っていない","d14":"事故の記録：耳野ミミ（18）七年前七月七日に事故死","d15":"未練の理由：一度だけでいいから結婚してみたかった","d16":"ガラスの指輪：壊された鏡の破片を自分で磨いて作った","d17":"鏡の中の礼拝堂：椅子七脚・窓七枚・参列者ゼロ","d18":"七回のやり直し：鏡が壊されるたび式を最初からやり直していた","d19":"誓いの条件：本名で呼び、真実を知って自分の言葉で選ぶ","d20":"残響ナナセ：転校した少年の願いが残ったもの（本人は生存）","d21":"七番目の声：0.7秒ずらして歌うと曲が完成する","d22":"式の成立：『はい』が七年ぶりに届いた","d23":"雪山の社：氷の鏡片が祀られている","d24":"ユキの成長：ご飯を十七回食べた","d25":"氷の鏡片：映るのは過去ではなく本音","d26":"最後の別れ：『さよなら』ではなく『ありがとう』"};
+var EP=[{"t":"鏡の中の転校生","p":"校庭・朝","e":"🪞","s":[["ナレーション","第一章から一か月。時計塔は元気に動いている。……なのに今朝、校庭に妙な噂が立った。"],["トキオ","『鏡の中に、知らない子がいる』？ うちの学校、ホラー方面に強すぎない？"],["ベル","にゃ。ボクは解説猫のベル。第二章の相棒も務める。まずは噂の発生源からだ。"],["ウララ","トキオー！ 私見たの！ 昇降口の鏡に、制服の子。でも後ろには誰もいなかったの！"],["トキオ","制服の型は？ 今のうちのと同じ？"],["ウララ","ううん、ちょっと古い。襟の形がちがう。"],["ベル","古い制服……第一章の『八年』と同じ匂いがするな。過去の人間だ。"],["トキオ","よーし、第二章開幕。今回は鏡が相手か。……割らないように気をつけよう。"]],"q":{"q":"最初に調べるべきなのは？","a":[{"t":"🪞 昇降口の鏡そのもの","ok":true,"c":"d1","r":"正解！ 鏡の縁に黒い羽根。……これ紙だ。誰かが置いた『目印』だな。"},{"t":"📢 全校に幽霊退治を宣言","ok":false,"c":null,"r":"騒げば騒ぐほど、鏡のあいつは喜ぶぞ。静かにいこう。"},{"t":"🏃 鏡を全部布で隠す","ok":false,"c":null,"r":"証拠ごと隠したら捜査できないよ！"}]}},{"t":"動く影の証言","p":"昇降口","e":"👤","s":[["トキオ","ウララさん、その影、何してた？"],["ウララ","こっち見てた。あと……口が動いてた。声は聞こえなかった。"],["ウララ","『な・な・せ』……って、三回。"],["トキオ","ナナセ。名前か、数字の七か。"],["ベル","両方かもしれん。日本語は便利で厄介だな。"],["トキオ","鏡の中でだけ動くなら、外の光を変えても関係ないはず。"],["ベル","ほう。実験する探偵はいい探偵だ。"]],"q":{"q":"影の正体を確かめる方法は？","a":[{"t":"🔦 光の当て方を変えて観察する","ok":true,"c":"d2","r":"ナイス！ 光を変えても影は同じ。反射じゃなく『向こう側の存在』だ。"},{"t":"👊 鏡を殴って追い出す","ok":false,"c":null,"r":"割れたら情報源が減るよ。落ち着け。"},{"t":"🙈 見なかったことにする","ok":false,"c":null,"r":"放置すると増える系の怪異だぞ。"}]}},{"t":"逆さに進む時計","p":"体育館","e":"🕒","s":[["ナレーション","体育館の壁時計。針が、逆に動いている。他の教室は正常。"],["トキオ","ここだけ逆……。電池を逆向きに入れたとか？"],["ベル","機械式だぞ。電池じゃない。"],["トキオ","じゃあ誰かが針を回した。……なんで逆？"],["ベル","『時間を戻したい』という意思表示かもしれんな。"],["トキオ","戻る先は？"],["ベル","止まった時刻を見るんだ。必ずどこかで止まる。"]],"q":{"q":"この時計が示すものは？","a":[{"t":"⏪ 『ある時点に戻りたい』というサイン","ok":true,"c":"d3","r":"正解。止まる位置は7時7分。七が続くな。偶然じゃない。"},{"t":"🔋 電池切れ","ok":false,"c":null,"r":"機械式だって言ったでしょ！？"},{"t":"🎨 デザインの問題","ok":false,"c":null,"r":"デザインのせいでお化けは出ないよ。"}]}},{"t":"七の刻印","p":"美術室","e":"🔍","s":[["ナレーション","美術室の隅、使われていない鏡台。表面にヒビ。"],["トキオ","割れてるのに、まだ映る。怖いね。"],["ベル","裏を見ろ。『7』の焼印だ。"],["トキオ","備品管理の番号かな？"],["ベル","いや、順番だ。七つあるものの、七番目。"],["トキオ","他も探せば見つかる？"],["ベル","だろうな。七番目はだいたい『特別』だ。"]],"q":{"q":"刻印の意味で正しいのは？","a":[{"t":"🔢 七つ並ぶものの七番目＝特別な一つ","ok":true,"c":"d4","r":"正解！ 校内の鏡はちょうど七つ。符合したぞ。"},{"t":"💰 値段が7円","ok":false,"c":null,"r":"それで買える鏡があったら教えてほしいにゃ。"},{"t":"🎲 賽子の目","ok":false,"c":null,"r":"遊ぶのは捜査が終わってからな。"}]}},{"t":"増えた椅子","p":"音楽室","e":"🪑","s":[["ナレーション","放課後の音楽室。椅子が生徒の数より一脚多い。"],["トキオ","七番目の列の、七番目の席。そこだけ新しい。"],["ベル","座った形跡があるな。クッションが沈んでる。"],["トキオ","誰もいないのに、誰かが座ってた？"],["ベル","時間差のある怪異だな。"],["トキオ","楽譜棚に変なもの。聴いたことない作曲家だ。"],["ベル","『ナナセ』。……また出てきたな。"]],"q":{"q":"椅子が多い理由として最も筋がいいのは？","a":[{"t":"👥 七人目の参加者がいる（いた）","ok":true,"c":"d5","r":"正解。パート譜も七人分。名簿は六人なのに。ズレが証拠だ。"},{"t":"🧹 掃除当番が予備を置いた","ok":false,"c":null,"r":"予備なら畳んで壁際に置くでしょ。"},{"t":"🪑 備品が増えただけ","ok":false,"c":null,"r":"一脚だけ、七番目の席。出来すぎだ。"}]}},{"t":"存在しない作曲家","p":"音楽室・棚","e":"🎼","s":[["ナレーション","手書きの楽譜『七番目の声』。作曲者欄に『ナナセ』。"],["トキオ","七小節目だけ音符がない。"],["ベル","空白じゃない。休符が七つ。『ここで誰かが歌う』ための空白だ。"],["トキオ","七人目がいないと完成しない曲。"],["ベル","未完成の曲は、未練になりやすい。"],["トキオ","第一章のテープと同じだ。届かなかった音だ。"],["ベル","第二章の主題はそれだ。『届かなかった声』。"]],"q":{"q":"楽譜の空白が意味するのは？","a":[{"t":"🎵 七人目のパートが空いている＝未完成の曲","ok":true,"c":"d6","r":"正解！ 完成させないと、あいつは帰れないのかもしれん。"},{"t":"✏️ 書き忘れ","ok":false,"c":null,"r":"休符が七つ律儀に並んでる。設計だ。"},{"t":"🗑️ 破棄された曲","ok":false,"c":null,"r":"捨てるなら丁寧に棚に置かないよ。"}]}},{"t":"七秒の空白","p":"放送室","e":"🎙️","s":[["ナレーション","古いテープ。七年前の合唱コンクール。"],["トキオ","ここ。七秒だけ、無音。"],["ベル","故障にしては切り方がきれいすぎる。誰かが消したんだ。"],["トキオ","消された七秒に何が入ってたの？"],["ベル","七番目の声だ。誰かのソロだな。"],["トキオ","なんで消すの？"],["ベル","うまく歌えなかったから、か。……歌わせないためにか。"]],"q":{"q":"録音の空白について正しい推理は？","a":[{"t":"✂️ 誰かが意図的に七秒を消した","ok":true,"c":"d7","r":"正解。編集の痕跡あり。怪異の前に、人の話がある。"},{"t":"📼 テープの劣化","ok":false,"c":null,"r":"劣化はランダムだ。七秒ぴったりは無理だよ。"},{"t":"🎤 マイクの故障","ok":false,"c":null,"r":"前後は鳴ってるんだ。マイクは元気だった。"}]}},{"t":"消えたクラス","p":"資料室","e":"📚","s":[["ナレーション","七年前の名簿。一組から六組。七組のページだけ切り取られている。"],["トキオ","七組……あったの？ 今は六組までしかないよ。"],["ベル","七年前は違ったのかもしれん。"],["トキオ","切り口、新しい。最近切られた。"],["ベル","『七組を消したい誰か』が今も校内にいる。"],["トキオ","怪異だけじゃなく、人も動いてる。"],["ベル","幽霊より人間のほうが面倒だぞ。"]],"q":{"q":"名簿の欠落が示すのは？","a":[{"t":"📖 七組が存在し、誰かが最近それを隠した","ok":true,"c":"d8","r":"正解！ 怪異と人間、二つの捜査が必要だ。"},{"t":"🐭 ネズミがかじった","ok":false,"c":null,"r":"切り口はカッターの直線だ。"},{"t":"🖨️ 印刷ミス","ok":false,"c":null,"r":"製本後に切られてるんだ。"}]}},{"t":"ミミ","p":"昇降口・夕方","e":"🤍","s":[["ナレーション","夕方の昇降口。鏡が、水面のように揺れる。そこから白いワンピースの女性が、するりと出てきた。"],["トキオ","……え。"],["ミミ","こんにちは。わたし、ミミ。耳野ミミ。……ずっと、あなたを探してたの。"],["ベル","にゃ！？ 鏡から出てきたぞ。しかも自分から名乗った。……これは普通の怪異じゃない。"],["トキオ","（……なんだこの、心臓のうるささ）"],["ミミ","トキオくん。……好き。"],["トキオ","えっ"],["ミミ","一目で決めたの。あなたがいい。……迷惑？"],["トキオ","め、迷惑じゃない！ 全然！ むしろ！ ええと！"],["ベル","（トキオの顔が茹でダコだにゃ。……これは事件とは別の案件だな）"],["トキオ","（俺、たぶん今、一目惚れした。人生で初めてだ）"]],"q":{"q":"この出会いで起きていることを正しく説明するのは？","a":[{"t":"💘 一目惚れ。同時に判断力が落ちている","ok":true,"c":"d10","r":"正解。恋は素晴らしい。ただし探偵としては判断力が落ちる。冷静さも持ち歩こう。"},{"t":"🧊 完全に冷静","ok":false,"c":null,"r":"顔が真っ赤だよ！？ 冷静の定義を見直そう。"},{"t":"😨 ただの恐怖","ok":false,"c":null,"r":"恐怖で耳まで赤くはならないにゃ。これは恋だ。"}]}},{"t":"結婚の夢","p":"トキオの部屋・夜","e":"💭","s":[["ナレーション","その夜。トキオは夢を見た。白い礼拝堂。参列者のいない式場。"],["ミミ（夢）","トキオくん。誓います。病気でも、健康でも、そばにいる。"],["トキオ（夢）","……誓います。"],["ナレーション","指輪がはめられる。冷たい。……とても冷たい。"],["ミミ（夢）","うれしい。わたし、やっとお嫁さんになれる。"],["ナレーション","——パッと目が覚める。朝の四時。手のひらに、冷たさが残っている。"],["トキオ","……夢。でも、指輪の感触だけ、ほんとにあった。"],["ベル","にゃ。起きたか。……その夢、お前の願いじゃないぞ。"],["トキオ","え？"],["ベル","『相手の願い』が流れ込んだ夢だ。ミミの願いを、お前が再生しただけだ。"]],"q":{"q":"この夢の正体は？","a":[{"t":"🌙 ミミの願いが流れ込んだ『他人の夢』","ok":true,"c":"d11","r":"正解。夢の内容が自分の心とは限らない。特に鏡の怪異が相手のときはな。"},{"t":"🔮 未来の予知夢","ok":false,"c":null,"r":"予知なら指輪が冷たすぎる理由が説明できないにゃ。"},{"t":"😴 ただの寝ぼけ","ok":false,"c":null,"r":"手に感触が残ってるんだ。ただの寝ぼけじゃない。"}]}},{"t":"結婚しよ","p":"校庭・朝","e":"💍","s":[["ナレーション","登校すると、校庭の真ん中にミミが立っていた。白いワンピース。手には小さな箱。"],["ミミ","トキオくん。……結婚しよ。"],["トキオ","（来た。現実で来た。）"],["トキオ","……い、い——"],["ベル","ダメだ。"],["トキオ","え？"],["ベル","トキオ。その返事、待て。……ミミさんは、もう死んでいる。"],["ミミ","……"],["トキオ","ベル、なに言って——"],["ベル","見ろ。彼女の足。地面に触れていない。草も、踏まれていない。……影も、ない。"]],"q":{"q":"ベルが止めた理由として正しいのは？","a":[{"t":"👻 ミミはすでに亡くなっている存在だから","ok":true,"c":"d12","r":"正解。足が地面に触れず、草も倒れない。そして影がない。……認めるところから始まる。"},{"t":"📏 まだ年齢的に早いから","ok":false,"c":null,"r":"それも問題だが、ベルが指したのはもっと根本的なことだ。"},{"t":"💰 指輪が高いから","ok":false,"c":null,"r":"金の話じゃないにゃ。命の話だ。"}]}},{"t":"冷たい手","p":"桜の木の下","e":"🖐️","s":[["トキオ","……ミミさん。手、握ってもいい？"],["ミミ","……うん。でも、びっくりしないで。"],["ナレーション","手は、冷たい。氷より冷たい。そして——脈が、打っていない。"],["トキオ","……脈、ない。"],["ミミ","ないの。ごめんね。"],["ベル","体温もない。息も見えない。……第一章の雪女とは違う。あっちは『生きてる妖怪』だった。"],["トキオ","ミミさんは？"],["ベル","『終わってしまった人』だ。……七年前に。"]],"q":{"q":"手から分かる事実は？","a":[{"t":"🩺 体温も脈もない＝すでに亡くなっている","ok":true,"c":"d13","r":"正解。冷たさは演出じゃない。事実だ。悲しいけど、そこから始めるしかない。"},{"t":"🥶 冬だから冷たいだけ","ok":false,"c":null,"r":"脈がないのは冬のせいじゃないだろ。"},{"t":"🧤 手袋のせい","ok":false,"c":null,"r":"素手だよ！？ よく見て！"}]}},{"t":"十八歳の事故","p":"資料室・新聞","e":"📰","s":[["ナレーション","七年前の地元新聞の縮刷版。小さな記事。交差点での事故。"],["トキオ","『耳野ミミさん（18）』……。"],["ベル","七年前の七月七日。自転車で通学中、トラックに巻き込まれた。助からなかったそうだ。"],["トキオ","十八歳……。俺と同じ年じゃん。"],["ベル","記事の続きだ。『進学と就職のどちらかを悩み、日記に将来の計画を書いていた』。"],["トキオ","計画……どんな？"],["ベル","地域の合同結婚式に申し込んでいた、と。……一度でいいから、花嫁になりたかったんだ。"]],"q":{"q":"記事から分かる核心は？","a":[{"t":"💐 18歳で事故死し、結婚の願いだけが叶わず残った","ok":true,"c":"d14","r":"正解。願いの形がそのまま怪異の形になってる。第一章の『音』と同じ構造だ。"},{"t":"😈 誰かを恨んでいた","ok":false,"c":null,"r":"記事にも日記にも恨みはない。悔しさだけだ。"},{"t":"🎭 作り話の記事","ok":false,"c":null,"r":"日付も場所も公的記録と一致してる。本物だにゃ。"}]}},{"t":"一度だけ","p":"桜の木の下・夕方","e":"🌸","s":[["ミミ","……わたし、欲張りじゃないの。贅沢もしたいと思わない。"],["ミミ","ただ、一回でよかった。一回だけ、結婚してみたかった。"],["トキオ","……"],["ミミ","ドレスを着て、名前を呼ばれて、『はい』って言う。それだけ。それだけでよかったの。"],["トキオ","なんで俺？"],["ミミ","あなたが、鏡を割らなかったから。……みんな怖がって割るの。わたしを、何度も。"],["ベル","……七枚の鏡。七回、壊された。そのたびに彼女はやり直しだったんだ。"],["トキオ","（胸が痛い。恋とか関係なく、痛い）"]],"q":{"q":"ミミがトキオを選んだ理由は？","a":[{"t":"🪞 鏡を割らず、彼女を見てくれたから","ok":true,"c":"d15","r":"正解。『壊さない』ことが、彼女にとって初めての優しさだったんだ。"},{"t":"💪 トキオが強そうだから","ok":false,"c":null,"r":"腕力の話じゃないにゃ。扱い方の話だ。"},{"t":"🎲 適当に選んだ","ok":false,"c":null,"r":"七回も壊されてるんだ。適当なはずがない。"}]}},{"t":"ガラスの指輪","p":"昇降口","e":"💠","s":[["ナレーション","ミミの箱を開ける。中の指輪は、銀色ではなく、曇った透明。"],["トキオ","これ……ガラス？"],["ベル","鏡の破片だ。彼女が自分で削って作った。……七回目に壊れた鏡の破片から。"],["ミミ","下手でしょ。丸くならなくて。"],["トキオ","……すごく、がんばったのが分かる形してる。"],["ミミ","うれしい。……じゃあ、してくれる？"],["ベル","トキオ。ここで一度、事実を全部知れ。知らずに『はい』は、優しさじゃない。"],["トキオ","……うん。知りたい。全部。"]],"q":{"q":"指輪の素材が示すのは？","a":[{"t":"🪞 壊された鏡の破片を、彼女自身が磨いて作った","ok":true,"c":"d16","r":"正解。壊されたものから、自分の願いを作ったんだ。……不器用で、まっすぐだ。"},{"t":"💎 高価なダイヤ","ok":false,"c":null,"r":"曇ってるだろ。価値は値段じゃないにゃ。"},{"t":"🧊 氷でできている","ok":false,"c":null,"r":"溶けてない。氷じゃない。第一章の雪女とは別件だ。"}]}},{"t":"鏡の中の礼拝堂","p":"鏡の向こう","e":"⛪","s":[["ナレーション","鏡をくぐる。中にだけある礼拝堂。椅子は七脚。窓は七枚。"],["トキオ","すごい……。全部、彼女が作ったんだ。"],["ベル","ああ。七年間、ひとりで。……参列者は誰もいない。名前を呼ぶ人もいない。"],["ミミ","ここで式をするの。牧師さんもいないけど、ベルさんがいればいい。"],["ベル","ボクが？"],["ミミ","猫が好きだったの。生きてる頃。……飼ってた猫の名前も、ベル。"],["ベル","……にゃ。……それは、引き受けるしかないな。"],["トキオ","ベル……"],["ベル","泣くな。ボクは解説猫だ。淡々とやる。……たぶん。"]],"q":{"q":"式場に足りないものは？","a":[{"t":"🗣️ 名前を呼んでくれる『誰か』","ok":true,"c":"d17","r":"正解。彼女が本当に欲しかったのは式じゃない。『呼ばれること』だったんだ。"},{"t":"🍰 ケーキ","ok":false,"c":null,"r":"それは後で考えよう。今はもっと大事なものが足りない。"},{"t":"💒 もっと大きい建物","ok":false,"c":null,"r":"大きさは関係ないにゃ。中身の問題だ。"}]}},{"t":"七回のやり直し","p":"用具室・破片置き場","e":"🪞","s":[["ナレーション","用具室の奥。段ボール箱に、割れた鏡の破片が詰められている。"],["トキオ","これ……全部、昇降口の鏡？"],["ベル","管理記録では七年間で七回、交換されてる。理由はどれも『ヒビが入っていたため』。"],["トキオ","ヒビの原因は？"],["ベル","『生徒が怖がって叩いた』『業者が外した際に破損』……そして一回だけ『中から押された形跡』。"],["トキオ","中から……。ミミさんが、出ようとしたんだ。"],["ミミ","……ごめんなさい。出るたびに、壊しちゃった。壊れるたびに、最初からになった。"],["トキオ","最初から？"],["ミミ","式の日取りを決めて、ドレスを作って、名前を呼ばれる練習をして。……それを七回。"],["ベル","……七回、ひとりでリハーサルしてたってことか。"],["トキオ","（笑うなって言ったのはナナセくんの話だった。でも今、俺は絶対に笑わない）"]],"q":{"q":"七回の破損が意味するのは？","a":[{"t":"🔁 ミミが七回、式をやり直させられていた","ok":true,"c":"d18","r":"正解。壊されるたびに願いが振り出しに戻る。……これは事件だ。放置した側の責任もある。"},{"t":"🧹 業者の腕が悪いだけ","ok":false,"c":null,"r":"『中から押された形跡』があるんだ。外側の話だけじゃない。"},{"t":"🌡️ 温度差で自然に割れた","ok":false,"c":null,"r":"自然破損なら断面がランダムだ。これは一点に力が集中してるぞ。"}]}},{"t":"誓いの条件","p":"礼拝堂","e":"📜","s":[["ベル","条件を言う。良いか、トキオ。"],["ベル","一つ。彼女の本名を、フルネームで呼ぶこと。二つ。真実を全部知った上で、自分の言葉で選ぶこと。"],["トキオ","……真実って、彼女が死んでること？"],["ベル","それと、『結婚は続けられない』ということだ。死者と生者は、同じ時間にいられない。"],["ミミ","……知ってる。わかってるの。ずっと。"],["ミミ","だから、式だけ。一回だけ。終わったら、ちゃんと行く。……どこか、遠くに。"],["トキオ","（俺の『好き』は、たぶん本物だ。でも本物だからこそ、嘘の約束はできない）"],["ベル","よく考えたな。……お前はいい探偵になった。"]],"q":{"q":"正しい誓いの条件は？","a":[{"t":"🗣️ 本名で呼び、真実を知って自分の言葉で選ぶ","ok":true,"c":"d19","r":"正解。これが揃えば、彼女の未練は『果たされた』になる。閉じ込めじゃなくて、区切りだ。"},{"t":"🤐 真実を隠して式だけあげる","ok":false,"c":null,"r":"それは優しい嘘じゃない。彼女をまた一人にするだけだ。"},{"t":"♾️ 永遠に一緒にいると約束する","ok":false,"c":null,"r":"できない約束は、鎖になるにゃ。第一章で学んだろ。"}]}},{"t":"残響ナナセ","p":"鏡の裏の部屋","e":"🌫️","s":[["ナレーション","式の準備を進めるうち、鏡の奥で別の影が見つかる。制服の少年。"],["ナナセ","……ぼくのこと、見える？"],["トキオ","見える。七瀬空くん。七年前、七組だった。"],["ベル","こっちは『残響』だ。本人は生きてる。転校した日に残った気持ちだけが、ここにいる。"],["トキオ","ミミさんとナナセくん。同じ鏡に、違う種類の寂しさがいたんだ。"],["ベル","鏡は溜まりやすいんだ。『見てほしかったもの』が。"],["ナナセ","ぼく、歌うと笑われた。だから黙った。でも本当は歌いたかった。"],["トキオ","……七番目のパート。あんたの声だ。"],["ナナセ","うん。……聞いてくれる人が、いたら。"]],"q":{"q":"ナナセの正体は？","a":[{"t":"🌫️ 転校した少年の願いが残った『残響』","ok":true,"c":"d20","r":"正解。死んでない。だから『返す』のが正しい処置だ。ミミとは対応が違うぞ。"},{"t":"💀 死んだ生徒の幽霊","ok":false,"c":null,"r":"転校記録がある。生きてるぞ。決めつけは危険だ。"},{"t":"🎭 誰かのいたずら","ok":false,"c":null,"r":"鏡の中で単独に動く影を、いたずらで作れるか？"}]}},{"t":"七番目の声","p":"音楽室・夜","e":"🎶","s":[["ナレーション","夜の音楽室。楽譜の七小節の空白。ミミも、ナナセも、ベルもいる。"],["トキオ","測ったぞ。ナナセくんの世界は0.7秒遅れてる。だから声を0.7秒ずらして合わせる。"],["ナナセ","……ぼくの声、笑われないかな。"],["トキオ","笑わない。俺が聞いてる。ミミさんも聞いてる。"],["ミミ","うん。……わたし、拍手する係。ずっとやってみたかったの。"],["ナレーション","歌声が重なる。空白だった七小節に、七番目の声が戻る。曲が、初めて完成する。"],["ナナセ","……聞いてもらえた。ぼく、ここにいたんだ。"],["ベル","これで残響は帰れる。……そして、式の時間が来たにゃ。"]],"q":{"q":"ナナセを解放する鍵は？","a":[{"t":"🎵 0.7秒ずらして歌い、曲を完成させる","ok":true,"c":"d21","r":"正解！ 完成＝区切り。区切りがあれば、想いは帰れる。"},{"t":"🔁 何度も歌わせる","ok":false,"c":null,"r":"引き止めるのは優しさじゃない。閉じ込めだよ。"},{"t":"📢 全校に聞かせる","ok":false,"c":null,"r":"笑われたことが傷だ。大人数は逆効果だにゃ。"}]}}];
+var BONUS={"t":"式と、吹雪の社（おまけ）","p":"鏡の礼拝堂／雪山","e":"💒","battle":true,"s":[["ナレーション","七脚の椅子。七枚の窓。ベルが前に立つ。ミミが、ゆっくり歩いてくる。"],["ベル","……では、始めますにゃ。新郎、名前を。"],["トキオ","耳野ミミさん。"],["ミミ","……はい。"],["ベル","……その『はい』、七年待ったやつだな。……では、指輪を。"],["ナレーション","曇ったガラスの指輪が、はめられる。今度は、冷たさが少しだけ和らいだ。"],["ミミ","……うれしい。わたし、お嫁さんになれた。"],["トキオ","ミミさん。俺、君のことが好き。……でも、永遠は約束できない。俺は生きる側だから。"],["ミミ","うん。それでいいの。……『一回』が欲しかったんだもん。"],["ベル","では最後に、新郎の言葉。"],["トキオ","……さよなら、じゃなくて。ありがとう。生まれてきてくれて、俺を見つけてくれて。"],["ナレーション","礼拝堂が光にほどける。ミミの姿が、白く透けていく。"],["ミミ","……バイバイ、トキオくん。初恋で、最後にしてくれて、ありがとう。"],["ナレーション","光が消えたあと、床に一枚の紙。——雪山の社からの招待状。"],["ベル","まだ終わってないにゃ。鏡の親玉『氷の鏡片』を返しに行くぞ。"],["ナレーション","鏡をくぐる。雪山。小さな社。そこに、第一章の雪女がいた。"],["雪女","……来てくれたの。覚えてる？ 前の冬、あなたに断られた女。"],["トキオ","ユキさん。……ご飯、三回以上食べた？"],["ユキ","十七回。数えてた。……偉いでしょう。"],["トキオ","偉い。めちゃくちゃ偉い。"],["ベル","本題だ。社の奥の『氷の鏡片』。七枚の鏡の親玉だ。あれが今回の震源だにゃ。"],["ユキ","触れて、選んで。壊すか、渡すか、名前を呼ぶか。……鏡片は本音を映すの。嘘は砕ける。"],["ナレーション","鏡片が光る。中の影が膨らみ、吹雪の嵐となって襲いかかる。"],["ベル","トキオ！ 炎で道をあけろ！ スペースキーだ！ 嵐の芯を焼けば抜けられる！"],["トキオ","了解！！ ……ミミさんの分まで、ちゃんと言うよ。本音！！"]]};
+var AFTER={"t":"第二章・後日談","p":"雪山の社・朝","e":"🌄","end":true,"s":[["ナレーション","嵐が収まる。鏡片が、トキオの掌の上で静かに光る。"],["ユキ","……選ぶの。あなたの本音で。"],["トキオ","壊さない。渡さない。……名前を呼ぶ。"],["トキオ","七瀬空くん。あなたの歌、届いたよ。もう、ここに居なくていい。"],["トキオ","耳野ミミさん。……あなたは、ちゃんとお嫁さんになれた。もう、戻らなくていい。"],["ナレーション","鏡片がほどける。光の粒が、七つの方向へ飛んでいく。"],["ナナセ（声）","……ありがとう。ぼく、今度は自分から話すよ。"],["ミミ（声）","……トキオくん。幸せになってね。わたしより、ずっと長生きして。"],["トキオ","……うん。……がんばる。"],["ユキ","……泣いていいのよ。百年やってる私が言うんだから、間違いない。"],["トキオ","泣いてない。……砂が入っただけ。雪なのに。"],["ベル","にゃ。……雪に砂は入らんぞ。……まあ、そういうことにしとく。"],["ナレーション","―― 第二章・完 ――"]]};
+var TOTAL=EP.length+2;
+var S={ep:0,sc:0,ph:"story",clues:[],max:0,score:0};
+function $(id){return document.getElementById(id)}
+function curEp(){return S.ep==EP.length?BONUS:(S.ep==EP.length+1?AFTER:EP[S.ep])}
+function epName(i){return i==EP.length?"おまけ「式と吹雪の社」":(i==EP.length+1?"第二章・後日談":"第"+(i+1)+"話「"+EP[i].t+"」")}
+function render(){
+ var e=curEp();
+ $("fill").style.width=((S.ep+1)/TOTAL*100)+"%";
+ $("emoji").textContent=e.e;
+ $("place").textContent=e.p;
+ $("eptitle").textContent=epName(S.ep);
+ $("cc").textContent=S.clues.length;
+ $("choices").innerHTML="";
+ if(S.ph=="battle"){$("battle").style.display="block";$("box").style.display="none";startBattle();return}
+ $("battle").style.display="none";$("box").style.display="block";stopBattle();
+ if(S.ph=="story"){
+  var i=Math.min(S.sc,e.s.length-1),l=e.s[i];
+  $("who").textContent=l[0];$("text").textContent=l[1];
+  $("scnum").textContent=(i+1)+"/"+e.s.length;
+  if(i<e.s.length-1)btn("▶ つづける",function(){S.sc++;save();render()},"gold");
+  else if(e.battle)btn("💒 式を挙げて、嵐を突破!",function(){S.ph="battle";save();render()},"gold");
+  else if(e.end)btn("🎬 エンディングへ",function(){S.ph="ending";save();render()},"gold");
+  else btn("🔎 推理タイム!",function(){S.ph="quiz";save();render()},"gold");
+ }else if(S.ph=="quiz"){
+  $("scnum").textContent="QUIZ";
+  $("who").textContent="🧠 推理タイム";$("text").textContent=e.q.q;
+  e.q.a.forEach(function(x){btn(x.t,function(){ans(x)})});
+ }else if(S.ph=="result"){
+  $("scnum").textContent="RESULT";
+  var a=S.last;$("who").textContent=a.ok?"⭕ 正解!":"❌ おしい!";
+  $("text").textContent=a.r+(a.ok?"":"\n\nベル「もう一回、手がかりを読み返そう」");
+  if(a.ok)btn(S.ep<EP.length-1?"➡ 次の話へ":(S.ep==EP.length-1?"💒 おまけへ!":"🎬 エンディングへ"),nextEp,"gold");
+  else btn("🔁 もう一度",function(){S.ph="quiz";render()},"gold");
+ }else if(S.ph=="ending"){
+  $("scnum").textContent="END";
+  $("who").textContent="🎬 第二章 全20話+おまけ 完";
+  $("text").textContent="手がかり:"+S.clues.length+"/26  スコア:"+S.score+"\n\nトキオ「初恋は、鏡の中の人だった。……でも、ちゃんと好きだった。」\nベル「にゃ。良い恋だったぞ。……第三章の依頼書は、結婚式からだ。」\n\n―― 時計塔ミステリー 第二章・完 ――";
+  $("emoji").textContent="🌄";
+  btn("📺 話数リストから遊ぶ",showList,"gold");
+  btn("🔄 最初から",function(){if(confirm("リセットしますか?")){S={ep:0,sc:0,ph:"story",clues:[],max:0,score:0};save();render()}},"gold");
+ }
+ window.scrollTo(0,0);
+}
+function nextEp(){S.ep++;if(S.ep>S.max)S.max=S.ep;S.sc=0;S.ph="story";save();render()}
+function btn(t,f,c){var b=document.createElement("button");b.textContent=t;if(c)b.className=c;b.onclick=f;$("choices").appendChild(b)}
+function ans(a){S.last=a;if(a.ok){if(S.clues.indexOf(a.c)<0)S.clues.push(a.c);S.score+=5}S.ph="result";save();render()}
+function save(){try{localStorage.setItem("ch2v18",JSON.stringify(S))}catch(e){}}
+function showClues(){
+ var m=$("modalin");m.innerHTML="<div class='big'>🔎 手がかり帳 ("+S.clues.length+"/26)</div><div style='line-height:1.8;font-size:.85rem'>"+(S.clues.length?S.clues.map(function(c,i){return(i+1)+". "+CLUES[c]}).join("<br>"):"まだなし")+"</div>";
+ var b=document.createElement("button");b.textContent="閉じる";b.className="gold";b.style.marginTop="12px";b.onclick=function(){$("modal").classList.remove("open")};m.appendChild(b);
+ $("modal").classList.add("open");
+}
+function showList(){
+ var m=$("modalin");m.innerHTML="<div class='big'>📺 話数リスト</div><div style='font-size:.8rem;color:#9df'>クリア済みまで選択可</div>";
+ var g=document.createElement("div");g.className="eplist";
+ for(var i=0;i<TOTAL;i++)(function(idx){
+  var b=document.createElement("button"),ok=idx<=S.max;
+  b.className="epbtn"+(ok?"":" lock")+(idx>=EP.length&&ok?" bonus":"");
+  b.textContent=epName(idx);
+  if(ok)b.onclick=function(){S.ep=idx;S.sc=0;S.ph="story";$("modal").classList.remove("open");save();render()};else b.disabled=true;
+  g.appendChild(b);
+ })(i);
+ m.appendChild(g);
+ var c=document.createElement("button");c.textContent="閉じる";c.className="gold";c.style.marginTop="12px";c.onclick=function(){$("modal").classList.remove("open")};m.appendChild(c);
+ $("modal").classList.add("open");
+}
+$("modal").onclick=function(e){if(e.target.id=="modal")$("modal").classList.remove("open")};
+
+var cv=$("cv"),cx=cv.getContext("2d"),W=800,H=400,GY=340,YMAX=60;
+var B=null,k={},raf=0;
+function startBattle(){
+ stopBattle();
+ B={px:120,py:GY,vy:0,onG:true,hp:100,inv:0,cool:0,yx:600,yy:140,yhp:YMAX,t:0,st:100,shots:[],flames:[],snow:[],parts:[],over:0};
+ for(var i=0;i<60;i++)B.snow.push({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2,v:.5+Math.random()*1.2});
+ $("bmsg").textContent="嵐の芯を炎で焼け! 弾はおそいぞ。";
+ updBars();
+ raf=requestAnimationFrame(loop);
+}
+function stopBattle(){if(raf)cancelAnimationFrame(raf);raf=0;B=null}
+function updBars(){if(!B)return;$("php").firstElementChild.style.width=Math.max(0,B.hp)+"%";$("yhp").firstElementChild.style.width=Math.max(0,B.yhp/YMAX*100)+"%"}
+function shoot(){
+ if(!B||B.over||B.cool>0)return;
+ B.cool=9;
+ var dx=B.yx-B.px,dy=B.yy-(B.py-26),d=Math.sqrt(dx*dx+dy*dy)||1;
+ B.flames.push({x:B.px,y:B.py-26,vx:dx/d*9.5,vy:dy/d*9.5,l:100});
+}
+function jump(){if(B&&!B.over&&B.onG){B.vy=-11.5;B.onG=false}}
+function loop(){if(!B)return;step();draw();raf=requestAnimationFrame(loop)}
+function step(){
+ var b=B,i,f,s,p;b.t++;
+ if(b.over){for(i=0;i<b.parts.length;i++){p=b.parts[i];p.x+=p.vx;p.y+=p.vy;p.l--}b.parts=b.parts.filter(function(p){return p.l>0});return}
+ if(k.l)b.px-=4.6;if(k.r)b.px+=4.6;
+ b.px=Math.max(24,Math.min(W-24,b.px));
+ b.vy+=.62;b.py+=b.vy;if(b.py>=GY){b.py=GY;b.vy=0;b.onG=true}
+ if(b.inv>0)b.inv--;
+ if(b.cool>0)b.cool--;
+ if(k.f)shoot();
+ var ph=b.yhp>36?1:(b.yhp>16?2:3);
+ var sp=[0,.7,1,1.3][ph];
+ b.yx=W/2+Math.sin(b.t*.014*sp)*230;
+ b.yy=130+Math.sin(b.t*.022*sp)*45;
+ b.st--;
+ if(b.st<=0){
+  b.st=[0,110,95,80][ph];
+  var n=[0,2,3,3][ph];
+  var base=Math.atan2((b.py-24)-b.yy,b.px-b.yx);
+  for(i=0;i<n;i++){var a=base+(i-(n-1)/2)*.26,v=[0,1.9,2.2,2.5][ph];b.shots.push({x:b.yx,y:b.yy+18,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:8})}
+  if(ph==3&&Math.random()<.35)b.shots.push({x:Math.random()*W,y:-20,vx:0,vy:1.9,r:10});
+ }
+ for(i=0;i<b.flames.length;i++){
+  f=b.flames[i];f.x+=f.vx;f.y+=f.vy;f.l--;
+  if(f.l>0&&Math.hypot(f.x-b.yx,f.y-b.yy)<40){
+   f.l=0;b.yhp-=5;updBars();
+   for(var j=0;j<10;j++)b.parts.push({x:f.x,y:f.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:22,c:"#ff7b3d"});
+   if(b.yhp<=0){win();return}
+   $("bmsg").textContent=["","嵐「まだ……とおさない……」","嵐「ほんねを……いえ……」","嵐「もう、ふぶけない……」"][ph];
+  }
+ }
+ b.flames=b.flames.filter(function(f){return f.l>0&&f.x>-30&&f.x<W+30&&f.y>-30&&f.y<H+30});
+ for(i=0;i<b.shots.length;i++){
+  s=b.shots[i];s.x+=s.vx;s.y+=s.vy;
+  if(b.inv<=0&&Math.abs(s.x-b.px)<18&&Math.abs(s.y-(b.py-22))<24){
+   s.dead=1;b.hp-=5;b.inv=75;updBars();
+   for(var m=0;m<8;m++)b.parts.push({x:b.px,y:b.py-22,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,l:18,c:"#c9a7ff"});
+   if(b.hp<=0){lose();return}
+  }
+ }
+ b.shots=b.shots.filter(function(s){return !s.dead&&s.x>-40&&s.x<W+40&&s.y>-60&&s.y<H+40});
+ for(i=0;i<b.parts.length;i++){p=b.parts[i];p.x+=p.vx;p.y+=p.vy;p.l--}
+ b.parts=b.parts.filter(function(p){return p.l>0});
+ for(i=0;i<b.snow.length;i++){s=b.snow[i];s.y+=s.v;s.x-=s.v*.4;if(s.y>H){s.y=-5;s.x=Math.random()*W}if(s.x<-5)s.x=W+5}
+}
+function win(){
+ B.over=1;B.yhp=0;updBars();
+ ["d22","d25"].forEach(function(c){if(S.clues.indexOf(c)<0)S.clues.push(c)});
+ $("bmsg").textContent="🔥 突破! 嵐が晴れて、鏡片が手に落ちる……";
+ setTimeout(function(){stopBattle();S.ep=EP.length+1;if(S.max<S.ep)S.max=S.ep;S.sc=0;S.ph="story";save();render()},1600);
+}
+function lose(){
+ B.over=1;B.hp=0;updBars();
+ $("bmsg").textContent="🌨️ 凍ってしまった……何度でも再戦OK!";
+ $("choices").innerHTML="";
+ btn("🔁 もう一度挑戦する",function(){startBattle()},"gold");
+ btn("📖 おまけの最初から読み直す",function(){S.sc=0;S.ph="story";save();render()},"gold");
+}
+function draw(){
+ var b=B,i,s,f,p;
+ var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#081426");g.addColorStop(1,"#2a3a5c");
+ cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle="#152340";
+ cx.beginPath();cx.moveTo(0,290);cx.lineTo(160,140);cx.lineTo(320,290);cx.closePath();cx.fill();
+ cx.beginPath();cx.moveTo(260,290);cx.lineTo(470,110);cx.lineTo(680,290);cx.closePath();cx.fill();
+ cx.fillStyle="#e8f3ff";cx.beginPath();cx.moveTo(410,158);cx.lineTo(470,110);cx.lineTo(530,158);cx.closePath();cx.fill();
+ cx.fillStyle="#3a2b45";cx.fillRect(610,245,130,95);
+ cx.fillStyle="#4a3555";cx.beginPath();cx.moveTo(595,245);cx.lineTo(675,195);cx.lineTo(755,245);cx.closePath();cx.fill();
+ cx.fillStyle="#8ef0ff";cx.fillRect(650,275,30,40);
+ cx.fillStyle="#eaf4ff";cx.fillRect(0,GY+12,W,H-GY);
+ cx.fillStyle="#cfe3f7";cx.fillRect(0,GY+12,W,6);
+ cx.fillStyle="rgba(255,255,255,.85)";
+ for(i=0;i<b.snow.length;i++){s=b.snow[i];cx.fillRect(s.x,s.y,s.s,s.s)}
+ cx.save();cx.translate(b.yx,b.yy);
+ cx.fillStyle="rgba(200,225,255,.75)";cx.beginPath();cx.arc(0,0,34,0,7);cx.fill();
+ cx.fillStyle="rgba(255,255,255,.9)";cx.beginPath();cx.arc(-10,-6,12,0,7);cx.fill();
+ cx.beginPath();cx.arc(12,4,10,0,7);cx.fill();
+ cx.fillStyle="#2b3f6a";cx.beginPath();cx.arc(-8,-4,3,0,7);cx.fill();cx.beginPath();cx.arc(8,-4,3,0,7);cx.fill();
+ cx.strokeStyle="#c9a7ff";cx.lineWidth=2;cx.beginPath();cx.arc(0,0,42,b.t*.05,b.t*.05+2.2);cx.stroke();
+ cx.restore();
+ for(i=0;i<b.shots.length;i++){s=b.shots[i];cx.fillStyle="rgba(200,180,255,.95)";cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill();cx.fillStyle="#fff";cx.beginPath();cx.arc(s.x-2,s.y-2,s.r*.4,0,7);cx.fill()}
+ for(i=0;i<b.flames.length;i++){f=b.flames[i];cx.fillStyle="#ff8a2b";cx.beginPath();cx.arc(f.x,f.y,11,0,7);cx.fill();cx.fillStyle="#ffe08a";cx.beginPath();cx.arc(f.x,f.y,5,0,7);cx.fill()}
+ if(!(b.inv>0&&Math.floor(b.t/4)%2)){
+  cx.save();cx.translate(b.px,b.py);
+  cx.fillStyle="#2f4f7a";cx.fillRect(-11,-34,22,34);
+  cx.fillStyle="#ffd9b8";cx.beginPath();cx.arc(0,-44,12,0,7);cx.fill();
+  cx.fillStyle="#20242e";cx.beginPath();cx.arc(0,-49,12,Math.PI,0);cx.fill();
+  cx.fillRect(-12,-50,24,4);
+  cx.fillStyle="#ffb347";cx.fillRect(-13,-36,26,6);
+  cx.fillStyle="#1b2b4a";cx.fillRect(-5,-46,3,3);cx.fillRect(3,-46,3,3);
+  cx.restore();
+ }
+ for(i=0;i<b.parts.length;i++){p=b.parts[i];cx.globalAlpha=Math.max(0,p.l/22);cx.fillStyle=p.c;cx.fillRect(p.x-2,p.y-2,4,4)}
+ cx.globalAlpha=1;
+ cx.fillStyle="rgba(0,0,0,.4)";cx.fillRect(8,8,240,26);
+ cx.fillStyle="#8ef0ff";cx.font="bold 14px sans-serif";cx.fillText("🌨️ 嵐フェーズ "+(b.yhp>36?1:(b.yhp>16?2:3))+" / 3(弱)",16,26);
+ if(b.over){cx.fillStyle="rgba(0,0,0,.55)";cx.fillRect(0,0,W,H);cx.fillStyle="#8ef0ff";cx.font="bold 34px sans-serif";cx.textAlign="center";cx.fillText(b.yhp<=0?"🔥 突破!":"🌨️ やられた…",W/2,H/2);cx.textAlign="left"}
+}
+window.addEventListener("keydown",function(e){
+ if(["ArrowLeft","ArrowRight","ArrowUp"," "].indexOf(e.key)>=0)e.preventDefault();
+ if(e.key=="ArrowLeft"||e.key=="a")k.l=1;
+ if(e.key=="ArrowRight"||e.key=="d")k.r=1;
+ if(e.key=="ArrowUp"||e.key=="w")jump();
+ if(e.key==" ")k.f=1;
+});
+window.addEventListener("keyup",function(e){
+ if(e.key=="ArrowLeft"||e.key=="a")k.l=0;
+ if(e.key=="ArrowRight"||e.key=="d")k.r=0;
+ if(e.key==" ")k.f=0;
+});
+try{var d=localStorage.getItem("ch2v18");if(d){S=JSON.parse(d);if(S.ph=="battle")S.ph="story"}}catch(e){}
+render();
+</script>
+</body>
+</html>
